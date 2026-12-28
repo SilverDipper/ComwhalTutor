@@ -1,0 +1,37 @@
+{
+  "issuer": "대한상공회의소 자격평가사업단",
+  "checked": "2026-12-17",
+  "guide": "https://license.korcham.net/co/examguide.do?cd=0103&mm=203",
+  "examples": "https://license.korcham.net/co/examguide02.do",
+  "notice": "https://license.korcham.net/customer/materialview.do?flag=0103&num=320236",
+  "effective": "2027-01-01",
+  "published": "2026-06-29",
+  "profile": {
+    "subjects": [
+      "computer",
+      "spreadsheet"
+    ],
+    "total": 40,
+    "seconds": 2400,
+    "min_subject": 40,
+    "min_average": 60,
+    "planned_split": [
+      20,
+      20
+    ],
+    "scope_2027": "original_compared",
+    "revision": "2027.1"
+  },
+  "attachments": [
+    {
+      "id": "syllabus-2027-2029",
+      "name": "2027-2029년 컴퓨터활용능력 1_ 2급 출제기준.pdf",
+      "url": "https://license.korcham.net/kor/etc/download.jsp?cd=3&filename=2027-2029%B3%E2%20%C4%C4%C7%BB%C5%CD%C8%B0%BF%EB%B4%C9%B7%C2%201_%202%B1%DE%20%C3%E2%C1%A6%B1%E2%C1%D8.pdf"
+    },
+    {
+      "id": "comparison-2",
+      "name": "컴퓨터활용능력 2급 출제기준 현행-개편(안) 대조표.pdf",
+      "url": "https://license.korcham.net/kor/etc/download.jsp?cd=3&filename=%C4%C4%C7%BB%C5%CD%C8%B0%BF%EB%B4%C9%B7%C2%202%B1%DE%20%C3%E2%C1%A6%B1%E2%C1%D8%20%C7%F6%C7%E0-%B0%B3%C6%ED(%BE%C8)%20%B4%EB%C1%B6%C7%A5.pdf"
+    }
+  ]
+}

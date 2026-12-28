@@ -1,0 +1,165 @@
+{
+  "period": "2027-2029",
+  "status": "original_compared",
+  "source": "official.json",
+  "units": [
+    {
+      "id": "U01",
+      "subject_id": "computer",
+      "pages": "13",
+      "title": "파일과 폴더 관리",
+      "objectives": "창·입력장치, 탐색기와 경로, 파일 조작, 검색·복원·인쇄"
+    },
+    {
+      "id": "U02",
+      "subject_id": "computer",
+      "pages": "13",
+      "title": "Windows 시스템 설정",
+      "objectives": "장치와 연결, 계정·언어, 접근성, 개인정보, 업데이트"
+    },
+    {
+      "id": "U03",
+      "subject_id": "computer",
+      "pages": "13",
+      "title": "컴퓨터 구조와 자료 표현",
+      "objectives": "정보 표현, 프로세서와 메모리, 입출력, 운영체제와 유틸리티, 장애 대응"
+    },
+    {
+      "id": "U04",
+      "subject_id": "computer",
+      "pages": "13-14",
+      "title": "인터넷과 네트워크",
+      "objectives": "브라우저 옵션, 네트워크 환경, 웹 언어와 서비스"
+    },
+    {
+      "id": "U05",
+      "subject_id": "computer",
+      "pages": "14",
+      "title": "멀티미디어와 정보통신 기술",
+      "objectives": "모바일·통신·멀티미디어 용어와 융합 사례"
+    },
+    {
+      "id": "U06",
+      "subject_id": "computer",
+      "pages": "14",
+      "title": "인공지능과 기계학습",
+      "objectives": "훈련 데이터, 기계학습, 적용 사례와 오류 검증"
+    },
+    {
+      "id": "U07",
+      "subject_id": "computer",
+      "pages": "14",
+      "title": "정보 윤리와 데이터 활용",
+      "objectives": "저작권·개인정보·AI 윤리와 편향"
+    },
+    {
+      "id": "U08",
+      "subject_id": "computer",
+      "pages": "14",
+      "title": "시스템 보안과 악성코드",
+      "objectives": "범죄 예방, 악성코드 대응, 방화벽과 보안 도구"
+    },
+    {
+      "id": "U09",
+      "subject_id": "spreadsheet",
+      "pages": "14",
+      "title": "Excel 작업 환경과 창 제어",
+      "objectives": "리본과 옵션, 창과 화면 조절"
+    },
+    {
+      "id": "U10",
+      "subject_id": "spreadsheet",
+      "pages": "14",
+      "title": "파일 형식과 통합 문서 저장",
+      "objectives": "열기, 저장 옵션, 내보내기와 게시"
+    },
+    {
+      "id": "U11",
+      "subject_id": "spreadsheet",
+      "pages": "14",
+      "title": "워크시트 관리와 보호",
+      "objectives": "시트 그룹과 이동, 숨김, 보호와 공동 작업"
+    },
+    {
+      "id": "U12",
+      "subject_id": "spreadsheet",
+      "pages": "14",
+      "title": "데이터 입력과 자료형",
+      "objectives": "데이터 입력, 일러스트레이션, 이름, 메모 및 노트, 윗주"
+    },
+    {
+      "id": "U13",
+      "subject_id": "spreadsheet",
+      "pages": "14",
+      "title": "범위 편집과 붙여넣기",
+      "objectives": "찾기와 치환, 복사·이동과 선택하여 붙여넣기"
+    },
+    {
+      "id": "U14",
+      "subject_id": "spreadsheet",
+      "pages": "14-15",
+      "title": "셀 서식과 조건부 서식",
+      "objectives": "기본·사용자 지정 형식, 조건에 따른 강조와 스타일"
+    },
+    {
+      "id": "U15",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "셀 참조와 함수 계산",
+      "objectives": "주소 고정, 함수, 다른 시트와 파일 참조, 오류 진단"
+    },
+    {
+      "id": "U16",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "데이터 정렬과 필터",
+      "objectives": "정렬·필터, 열 분리, 윤곽, 중복 제거와 입력 제한"
+    },
+    {
+      "id": "U17",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "데이터 분석과 요약",
+      "objectives": "통합·부분합, 가상 분석, 피벗과 피벗 차트"
+    },
+    {
+      "id": "U18",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "차트 유형과 구성",
+      "objectives": "자료에 맞는 유형과 구성요소 선택"
+    },
+    {
+      "id": "U19",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "차트 편집과 계열 서식",
+      "objectives": "종류 교체와 계열·축 등 편집"
+    },
+    {
+      "id": "U20",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "페이지 설정과 인쇄 제목",
+      "objectives": "테마, 배율, 시트 출력 옵션, 머리글과 바닥글"
+    },
+    {
+      "id": "U21",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "인쇄 범위와 출력 옵션",
+      "objectives": "미리보기와 출력 설정, 프린터 속성"
+    },
+    {
+      "id": "U22",
+      "subject_id": "spreadsheet",
+      "pages": "15",
+      "title": "매크로 기록과 실행",
+      "objectives": "매크로 기록·수정·삭제, 실행과 컨트롤 연결"
+    }
+  ],
+  "platform": [
+    "Windows 11",
+    "Office 2021"
+  ]
+}

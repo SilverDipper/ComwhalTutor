@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "pack_id": "demo-v0.2",
+  "verification_status": "draft",
+  "subjects": [
+    {
+      "id": "computer",
+      "name": "컴퓨터 일반"
+    },
+    {
+      "id": "spreadsheet",
+      "name": "스프레드시트 일반"
+    }
+  ],
+  "topics": [
+    {
+      "id": "topic-c-memory",
+      "subject_id": "computer",
+      "title": "시스템과 기억장치",
+      "sort_order": 1,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U03"
+      ]
+    },
+    {
+      "id": "topic-c-os",
+      "subject_id": "computer",
+      "title": "운영체제",
+      "sort_order": 2,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U01",
+        "U03"
+      ]
+    },
+    {
+      "id": "topic-c-network",
+      "subject_id": "computer",
+      "title": "네트워크",
+      "sort_order": 3,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U04"
+      ]
+    },
+    {
+      "id": "topic-c-security",
+      "subject_id": "computer",
+      "title": "정보 보안",
+      "sort_order": 4,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U08"
+      ]
+    },
+    {
+      "id": "topic-s-reference",
+      "subject_id": "spreadsheet",
+      "title": "참조와 수식",
+      "sort_order": 5,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U15"
+      ]
+    },
+    {
+      "id": "topic-s-function",
+      "subject_id": "spreadsheet",
+      "title": "함수",
+      "sort_order": 6,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U15"
+      ]
+    },
+    {
+      "id": "topic-s-format",
+      "subject_id": "spreadsheet",
+      "title": "서식",
+      "sort_order": 7,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U14"
+      ]
+    },
+    {
+      "id": "topic-s-data",
+      "subject_id": "spreadsheet",
+      "title": "데이터 분석",
+      "sort_order": 8,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U16"
+      ]
+    },
+    {
+      "id": "topic-c-ai",
+      "subject_id": "computer",
+      "title": "기계학습과 일반화",
+      "sort_order": 9,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U06"
+      ]
+    },
+    {
+      "id": "topic-c-ethics",
+      "subject_id": "computer",
+      "title": "AI 결과와 개인정보",
+      "sort_order": 10,
+      "syllabus_ref": null,
+      "scope_ids": [
+        "U07"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "c-memory",
+      "topic_id": "topic-c-memory",
+      "subject_id": "computer",
+      "title": "RAM과 저장장치",
+      "sort_order": 1,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "RAM은 실행 중인 프로그램과 데이터를 임시로 저장하는 주기억장치입니다. SSD나 HDD는 보조기억장치로 파일을 장기간 보관합니다.",
+      "example": "문서 편집 프로그램을 실행하면 파일의 일부가 RAM에 올라오고, 저장하면 변경 내용이 SSD 등에 기록됩니다.",
+      "common_mistakes": [
+        "휘발성은 전원이 꺼지면 내용이 사라지는 성질입니다.",
+        "저장장치의 용량과 RAM 용량은 서로 다른 의미입니다."
+      ],
+      "summary": "RAM은 작업 공간, SSD/HDD는 장기 보관 공간입니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U03"
+      ]
+    },
+    {
+      "id": "c-os",
+      "topic_id": "topic-c-os",
+      "subject_id": "computer",
+      "title": "운영체제와 파일",
+      "sort_order": 2,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "운영체제는 하드웨어와 프로그램 사이를 연결하고 프로세스, 메모리, 파일, 장치를 관리합니다. 파일과 폴더는 자료를 조직하는 기본 단위입니다.",
+      "example": "같은 이름의 보고서를 서로 다른 폴더에 저장할 수 있습니다. 확장자는 파일 형식을 알아보는 단서입니다.",
+      "common_mistakes": [
+        "파일명만 바꿔도 실제 파일 형식까지 변환되는 것은 아닙니다.",
+        "운영체제와 개별 응용 프로그램을 구분합니다."
+      ],
+      "summary": "운영체제는 PC 자원을 관리하며 파일을 조직할 수 있게 합니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U01",
+        "U03"
+      ]
+    },
+    {
+      "id": "c-network",
+      "topic_id": "topic-c-network",
+      "subject_id": "computer",
+      "title": "인터넷과 주소",
+      "sort_order": 3,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "IP 주소는 네트워크의 통신 대상을 식별하는 논리적 주소이고, DNS는 도메인 이름을 IP 주소 등으로 해석합니다. HTTPS는 TLS로 보호되는 HTTP 통신입니다.",
+      "example": "브라우저가 웹 주소를 입력받으면 도메인 이름 해석과 서버 연결 등을 거쳐 웹 페이지를 요청합니다.",
+      "common_mistakes": [
+        "DNS와 DHCP 역할을 혼동하지 않습니다.",
+        "HTTPS가 모든 웹사이트의 내용이나 운영자를 보증하지는 않습니다."
+      ],
+      "summary": "DNS는 이름 해석, IP는 주소, HTTPS는 보호된 웹 통신입니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U04"
+      ]
+    },
+    {
+      "id": "c-security",
+      "topic_id": "topic-c-security",
+      "subject_id": "computer",
+      "title": "인증·백업·피싱",
+      "sort_order": 4,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "정보 보안은 무단 접근이나 손실 등을 줄이는 활동입니다. 고유한 비밀번호, 다중 인증, 업데이트, 분리된 백업은 위험을 낮추는 방법입니다.",
+      "example": "비밀번호가 유출되더라도 추가 인증 요건이 있으면 무단 로그인을 더 어렵게 만들 수 있습니다.",
+      "common_mistakes": [
+        "동기화만으로 모든 데이터 손실에 대비할 수 있는 것은 아닙니다.",
+        "발신자 이름만으로 메일의 진위가 보장되지 않습니다."
+      ],
+      "summary": "계정 보호, 안전한 사용 습관, 복구 가능한 백업을 함께 사용합니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U08"
+      ]
+    },
+    {
+      "id": "s-reference",
+      "topic_id": "topic-s-reference",
+      "subject_id": "spreadsheet",
+      "title": "상대·절대·혼합 참조",
+      "sort_order": 5,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "Excel에서 A1은 상대 참조, $A$1은 절대 참조입니다. $A1은 열을 고정, A$1은 행을 고정하는 혼합 참조입니다.",
+      "example": "C2의 =A2*$F$1을 C3에 복사하면 =A3*$F$1이 됩니다. 세율 F1을 고정하고 행마다 금액을 계산하는 예입니다.",
+      "common_mistakes": [
+        "$는 바로 뒤의 열 문자 또는 행 번호를 고정합니다.",
+        "복사 방향에 따라 고정되지 않은 부분이 바뀝니다."
+      ],
+      "summary": "복사될 때 바뀌면 상대, 고정되면 절대 또는 혼합 참조입니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U15"
+      ]
+    },
+    {
+      "id": "s-function",
+      "topic_id": "topic-s-function",
+      "subject_id": "spreadsheet",
+      "title": "기초 함수",
+      "sort_order": 6,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "SUM은 합, AVERAGE는 평균, COUNT는 숫자 셀 개수, COUNTA는 비어 있지 않은 셀 개수를 구합니다. IF는 조건의 참/거짓에 따라 결과를 선택합니다.",
+      "example": "A1:A3이 2, 4, 6이라면 =SUM(A1:A3)은 12, =AVERAGE(A1:A3)은 4입니다.",
+      "common_mistakes": [
+        "COUNT와 COUNTA를 구분합니다.",
+        "IF의 두 결과 인수 순서를 혼동하지 않습니다."
+      ],
+      "summary": "함수는 목적에 맞는 입력을 받아 결과를 계산합니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U15"
+      ]
+    },
+    {
+      "id": "s-format",
+      "topic_id": "topic-s-format",
+      "subject_id": "spreadsheet",
+      "title": "표시 형식과 조건부 서식",
+      "sort_order": 7,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "표시 형식은 셀에 저장된 값의 표시 방식을 바꿉니다. 조건부 서식은 정한 조건에 따라 셀의 서식을 적용합니다.",
+      "example": "0.25에 백분율 표시를 적용하면 25%로 표시되지만 저장값 0.25 자체는 바뀌지 않습니다.",
+      "common_mistakes": [
+        "표시된 자릿수와 실제 값의 정밀도는 다를 수 있습니다.",
+        "조건부 서식은 기본적으로 조건에 맞춰 표시를 바꾸는 기능입니다."
+      ],
+      "summary": "값과 화면에 표시되는 모양을 구분합니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U14"
+      ]
+    },
+    {
+      "id": "s-data",
+      "topic_id": "topic-s-data",
+      "subject_id": "spreadsheet",
+      "title": "정렬과 필터",
+      "sort_order": 8,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "정렬은 기준에 따라 데이터 행의 순서를 재배치합니다. 필터는 조건에 맞는 행만 표시하고 다른 행은 숨깁니다.",
+      "example": "재고 목록을 수량 오름차순으로 정렬하거나, 특정 품목군만 필터링해 표시할 수 있습니다.",
+      "common_mistakes": [
+        "정렬할 때 관련 열을 함께 유지해야 합니다.",
+        "필터로 표시되지 않는 행이 삭제되는 것은 아닙니다."
+      ],
+      "summary": "정렬은 순서 변경, 필터는 조건에 맞는 데이터 표시입니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U16"
+      ]
+    },
+    {
+      "id": "c-ai",
+      "subject_id": "computer",
+      "topic_id": "topic-c-ai",
+      "title": "기계학습과 일반화",
+      "sort_order": 9,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "기계학습 모델은 학습 예시에서 규칙성을 찾습니다. 처음 보는 예시에서도 잘 작동하는 성질을 일반화라고 합니다.",
+      "example": "민원 분류기를 만들 때 같은 문서를 훈련과 평가 양쪽에 넣으면 처음 보는 문서에 대한 성능을 높게 추정할 수 있습니다.",
+      "common_mistakes": [
+        "학습 자료에서 높은 점수를 얻어도 실제 운용 성능은 따로 확인해야 합니다."
+      ],
+      "summary": "새로운 자료로 평가하고 오류를 검토합니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U06"
+      ]
+    },
+    {
+      "id": "c-ethics",
+      "subject_id": "computer",
+      "topic_id": "topic-c-ethics",
+      "title": "AI 결과와 개인정보",
+      "sort_order": 10,
+      "revision": 1,
+      "prerequisite_ids": [],
+      "definition": "AI가 만든 문장이나 출처에는 오류가 있을 수 있습니다. 자료에 편향이 있으면 특정 집단에 불리한 결과가 나올 수 있습니다.",
+      "example": "외부 요약 도구 사용 전 기관 규정을 확인하고 업무에 불필요한 개인정보를 제외합니다. 결과는 원자료와 대조합니다.",
+      "common_mistakes": [
+        "이름만 지운 문서도 다른 단서의 조합으로 개인을 알아볼 수 있습니다."
+      ],
+      "summary": "자료 이용 권한, 개인정보, 집단별 오류를 함께 확인합니다.",
+      "review_status": "draft",
+      "source_refs": [],
+      "scope_ids": [
+        "U07"
+      ]
+    }
+  ]
+}

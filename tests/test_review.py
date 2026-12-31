@@ -1,143 +1,139 @@
-import tempfile
 import unittest
-from pathlib import Path
+from datetime import date, datetime, timedelta
 
-from app import QApplication, QComboBox, QLabel, QListWidget, Qt, Store, Window
-from engine import archived, assemble, content, current_note, grade, validate
-from tools.review import annotate, classify, signature
+from engine import review_calendar
 
 
-class Review(unittest.TestCase):
-    def test_options_are_bound_to_source(self):
-        q = {
-            "id": "one",
-            "number": 1,
-            "stem": "질문",
-            "options": list("ABCD"),
-            "answer": "2",
-            "kind": "정기 기출",
-            "round": "R",
-            "group": "test",
-        }
-        note = {
-            "signature": signature(q),
-            "unit": "U04",
-            "detail": "주소",
-            "feedback": list("abcd"),
-            "disputed": True,
-        }
-        old = q.copy()
-        annotate([q], {"one": note})
-        self.assertEqual(current_note(old, {"one": q})["feedback"], list("abcd"))
-        self.assertNotIn("feedback", old)
-        for change in [
-            {"answer": "3"},
-            {"options": list("ABDC")},
-            {"pics": [["new.gif"]]},
-        ]:
-            changed = {**old, **change}
-            with self.assertRaises(ValueError):
-                annotate([changed], {"one": note})
-            self.assertNotIn("feedback", current_note(changed, {"one": q}))
+class ExamPlan(unittest.TestCase):
+    def test_each_depth_check_and_matching(self):
+        from revision import DEEP, DEPTH, section_index
 
-    def test_pictures(self):
-        q = {
-            "id": "one",
-            "unit": "U04",
-            "stem": "질문",
-            "options": [""] * 4,
-            "answer": "2",
-            "kind": "정기 기출",
-            "round": "R",
-            "group": "test",
-            "feedback": list("abcd"),
-            "pics": [[], ["a"], ["b"], ["c"], ["d"]],
-        }
-        validate([q])
-        q["pics"][4] = []
-        with self.assertRaises(ValueError):
-            validate([q])
-
-    def test_rules(self):
-        for n, stem, topic in [
-            (1, "멀티미디어의 특징", "디지털기술용어"),
-            (1, "유니코드", "문자코드"),
-            (21, "고급 필터 조건", "고급필터"),
-            (21, "창 나누기를 위한 셀 포인터", "창나누기"),
+        self.assertEqual(len(DEEP), 40)
+        self.assertEqual(len({q.prompt for q in DEEP.values()}), 40)
+        for (u, i), check in DEEP.items():
+            self.assertEqual((check.unit, check.depth), (u, i))
+            self.assertTrue(DEPTH[u][i].title)
+        for detail, index in [
+            ("DCOUNTA", 14),
+            ("COUNTIF", 2),
+            ("COUNT", 1),
+            ("IFERROR", 13),
+            ("VLOOKUP", 11),
+            ("IF", 4),
+            ("SUMPRODUCT", 16),
+            ("기본 함수", None),
         ]:
             self.assertEqual(
-                classify({"number": n, "stem": stem, "options": []})[1], topic
+                section_index({"unit": "U15", "detail": detail}), index, detail
             )
-
-    def test_scope(self):
-        for word, u in [
-            ("부분합", "U17"),
-            ("데이터 통합", "U17"),
-            ("텍스트 나누기", "U16"),
-            ("메모", "U12"),
-            ("이름 정의", "U12"),
-        ]:
-            self.assertEqual(
-                classify({"number": 21, "stem": word, "options": []})[0], u
-            )
-
-    def test_score_and_diagnosis(self):
-        s = assemble(
-            [q for q in validate(content()).values() if q["kind"] == "자체 제작"]
+        self.assertEqual(
+            section_index(
+                {"unit": "U17", "detail": "데이터 표", "stem": "두 변수 데이터 표"}
+            ),
+            2,
         )
-        s[0]["disputed"] = True
-        result = grade(s, {x["id"]: x["answer"] for x in s}, [s[0]["id"]])
-        self.assertEqual(result["average"], 100)
-        self.assertEqual(sum(x["answered"] for x in result["analysis"]), 39)
+        self.assertEqual(
+            section_index({"unit": "U04", "detail": "SMTP", "stem": "TCP"}), 6
+        )
+        self.assertIsNone(section_index({"unit": "U03", "detail": "캐시 메모리"}))
 
-    def test_private_ui(self):
-        reviewed = [q for q in content() if q.get("compat") == "정답 주의"]
-        if not reviewed:
-            self.skipTest("개인 해설 없음")
-        app = QApplication.instance() or QApplication([])
-        with tempfile.TemporaryDirectory() as tmp:
-            store = Store(Path(tmp) / "test.db")
-            w = Window(store)
-            w.setAttribute(Qt.WA_DontShowOnScreen)
-            w.show()
-            try:
-                for archive in (True, False):
-                    w.bankpage(archive=archive)
-                    app.processEvents()
-                    body = w.area.widget()
-                    next(
-                        x
-                        for x in body.findChildren(QComboBox)
-                        if x.findText("정답 주의") >= 0
-                    ).setCurrentText("정답 주의")
-                    self.assertEqual(
-                        body.findChild(QListWidget).count(),
-                        sum(archived(q) == archive for q in reviewed),
-                    )
-                    self.assertEqual(w.area.horizontalScrollBar().maximum(), 0)
-                reviewed = [q for q in reviewed if not archived(q)]
-                for item in [
-                    next(x for x in reviewed if x.get("pdf")),
-                    next(x for x in reviewed if not x.get("pdf")),
-                ]:
-                    q = w.bank[item["id"]]
-                    w.start([q], "검수")
+    def test_repeats_resolution_and_priority(self):
+        from revision import priorities
 
-                    def texts():
-                        app.processEvents()
-                        return " ".join(
-                            l.text() for l in w.area.widget().findChildren(QLabel)
-                        )
+        bank = {
+            key: {"unit": u, "detail": name, "kind": "복원"}
+            for key, u, name in [
+                ("a", "U15", "SUMIF"),
+                ("b", "U15", "COUNTIF"),
+                ("c", "U04", "SMTP"),
+                ("d", "U15", "IF"),
+                ("f", "U04", "IPv6"),
+            ]
+        }
+        bank["x"] = {**bank["d"], "disputed": True}
 
-                    self.assertNotIn(q["feedback"][0], texts())
-                    w.act("choose", q["answer"])
-                    self.assertTrue(all(t in texts() for t in q["feedback"]))
-                    w.act("submit")
-                    w.refresh()
-                    self.assertFalse(w.events)
-                    self.assertIn(q["id"], w.latest)
-                    self.assertNotIn(q["id"], w.review)
-                self.assertEqual(len(store.events(False)), 2)
-            finally:
-                w.close()
-                store.db.close()
+        def event(sid, k, choice="1", ok=False, flag=False):
+            return {"sid": sid, "qid": k, "choice": choice, "ok": ok, "flag": flag}
+
+        rows = [
+            event(1, "a"),
+            event(2, "a"),
+            event(2, "b"),
+            event(2, "c"),
+            event(2, "d", None),
+            event(2, "x"),
+            event(2, "f", "2", True, True),
+        ]
+        plan = priorities(rows, bank, [2, 1], [35, 80])
+        self.assertEqual([p.unit for p in plan], ["U04", "U15", "U04"])
+        self.assertEqual((plan[1].wrong, plan[1].wrong_sessions), (2, 2))
+        self.assertEqual(plan[2].flagged, 1)
+        rows.extend([event(3, k, ok=True) for k in "ab"])
+        self.assertEqual(len(priorities(rows, bank, [2, 1])), 2)
+        self.assertEqual(
+            priorities(rows, bank, [2, 1], current=True)[0].wrong_sessions, 2
+        )
+        self.assertEqual(priorities(rows, bank, [1], current=True)[0].wrong_sessions, 1)
+
+    def test_guidance_edges(self):
+        from revision import guidance
+
+        for scores, missing, expected in [
+            ([0, 0], 40, "판단할 수 없습니다"),
+            ([35, 100], 0, "과락"),
+            ([20, 35], 0, "컴퓨터 일반은 4문제, 스프레드시트 일반은 1문제"),
+            ([40, 80], 0, "한 문제만"),
+            ([55, 60], 0, "1문제"),
+            ([100, 100], 0, "만점"),
+        ]:
+            self.assertIn(
+                expected,
+                guidance(
+                    {
+                        "scores": scores,
+                        "missing": missing,
+                        "passed": min(scores) >= 40 and sum(scores) >= 120,
+                    }
+                ),
+            )
+
+
+class Calendar(unittest.TestCase):
+    def test_all_units_and_search_scope(self):
+        from collections import Counter
+
+        from revision import CHECKS, UNITS, drill, lookup
+
+        self.assertEqual(Counter(q.unit for q in CHECKS), {key: 2 for key in UNITS})
+        self.assertEqual(len(drill("computer")), 16)
+        self.assertEqual(len(drill("spreadsheet")), 28)
+        self.assertEqual(len(set(drill(limit=10))), 10)
+        self.assertFalse(lookup("서브넷", "spreadsheet"))
+        self.assertEqual(lookup("서브넷", "computer")[0].unit, "U04")
+
+    def test_same_day_repeats_late_reviews_and_reset(self):
+        start = datetime(2026, 12, 30, 12)
+        events = []
+
+        def record(days, ok=True, flag=False):
+            events.append(
+                {
+                    "qid": "q",
+                    "stamp": (start + timedelta(days=days)).timestamp(),
+                    "ok": ok,
+                    "flag": flag,
+                }
+            )
+            return review_calendar(events).get("q")
+
+        self.assertIsNone(record(0))
+        self.assertEqual(record(0, False), (date(2026, 12, 30), 0))
+        self.assertEqual(record(0), (date(2026, 12, 31), 1))
+        self.assertEqual(record(0), (date(2026, 12, 31), 1))
+        self.assertEqual(record(2), (date(2027, 1, 4), 2))
+        self.assertEqual(record(4), (date(2027, 1, 4), 2))
+        self.assertEqual(record(5), (date(2027, 1, 11), 3))
+        self.assertIsNone(record(12))
+        self.assertEqual(record(13, flag=True)[1], 0)
+        self.assertEqual(record(13)[1], 1)
+        self.assertEqual(record(14, False)[1], 0)

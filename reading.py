@@ -1,13 +1,69 @@
 """Window-local typography and device-pixel rendering for question artwork."""
 
 import os
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import QFont, QFontDatabase, QImage, QPixmap
-from PySide6.QtWidgets import QApplication, QLabel, QSizePolicy
+from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtGui import QFont, QFontDatabase, QImage, QPixmap, QTextOption
+from PySide6.QtWidgets import QApplication, QLabel, QSizePolicy, QTextEdit
+
+
+class FormulaText(QTextEdit):
+    """Wrap unbroken expressions without inserting characters into copied text."""
+
+    def __init__(self, text, size, color, bold):
+        super().__init__()
+        self.setReadOnly(True)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setStyleSheet(
+            f"background:transparent;border:none;padding:0;color:{color};"
+            f"font-size:{size}px;font-weight:{700 if bold else 500}"
+        )
+        self.setWordWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+        self.document().setDocumentMargin(0)
+        self.setPlainText(text)
+        self.document().documentLayout().documentSizeChanged.connect(self.fit)
+
+    def fit(self, size):
+        self.setFixedHeight(int(size.height() + 1.99))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit(self.document().size())
+
+    def wheelEvent(self, event):
+        event.ignore()
+
+
+def long_expression(text):
+    return re.search(r"[!-~]{30,}", text)
+
+
+def reveal_range(area, first, last, fallback=None):
+    """Scroll only the hidden part into view. Keep the start of tall answers."""
+
+    def adjust():
+        if not first.isVisible() or not last.isVisible():
+            return
+        viewport = area.viewport()
+        top = first.mapTo(viewport, first.rect().topLeft()).y()
+        end = last.mapTo(viewport, last.rect().bottomLeft()).y() + 1
+        if fallback is not None and end - top > viewport.height():
+            top = fallback.mapTo(viewport, fallback.rect().topLeft()).y()
+            end = top + fallback.height()
+        bar = area.verticalScrollBar()
+        if top < 0:
+            bar.setValue(bar.value() + top - 10)
+        elif end > viewport.height():
+            distance = min(max(0, top - 10), end - viewport.height() + 10)
+            bar.setValue(bar.value() + distance)
+
+    QTimer.singleShot(0, area, lambda: QTimer.singleShot(0, area, adjust))
 
 
 def configure_renderer():

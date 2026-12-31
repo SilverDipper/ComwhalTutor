@@ -4,9 +4,17 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from PySide6.QtCore import QRectF, QSize, Qt
-from PySide6.QtGui import QIcon, QPainter, QPixmap
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QStyle,
+    QStyledItemDelegate,
+    QVBoxLayout,
+)
 
 
 @dataclass(frozen=True)
@@ -30,7 +38,7 @@ class Palette:
 
 
 FOREST = Palette()
-VERSION = "0.12"
+VERSION = "1.0"
 UNIT = 4
 RADIUS = 6
 TYPE = {
@@ -69,10 +77,19 @@ PATHS = {
 @lru_cache(maxsize=64)
 def vector(name, size, color, p=FOREST, gap=0):
     if name == "brand":
-        body = f'<rect width="24" height="24" rx="5" fill="{p.accent}"/>' + "".join(
-            f'<rect x="{x}" y="{y}" width="5" height="5" rx="0.8" fill="{p.surface}" opacity="{opacity}"/>'
-            for x, y, opacity in [(6, 6, 1), (13, 6, 1), (6, 13, 1), (13, 13, 0.5)]
-        )
+        body = f"""
+        <defs><linearGradient id="forest" x1="0%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#318563"/>
+        <stop offset="60%" stop-color="{p.accent}"/>
+        <stop offset="100%" stop-color="#114535"/></linearGradient></defs>
+        <rect width="24" height="24" rx="5.6" fill="url(#forest)"/>
+        <g fill="{p.surface}">
+        <rect x="4.5" y="4.5" width="6" height="6" rx="1.25"/>
+        <rect x="13.5" y="4.5" width="6" height="6" rx="1.25"/>
+        <rect x="4.5" y="13.5" width="6" height="6" rx="1.25"/>
+        </g>
+        <path d="M13 16.7l2.65 2.65L21 13.6" stroke="#ABF5C0" stroke-width="2.65"
+        fill="none" stroke-linecap="round" stroke-linejoin="round"/>"""
     elif name == "folder":
         body = f"""
         <g transform="translate(1 2)" stroke-linejoin="round">
@@ -186,4 +203,157 @@ def styles(p=FOREST):
     QWidget#studyHome QPushButton:disabled,QFrame#side QPushButton:disabled {{background:{p.subtle};color:{p.disabled};border-color:{p.border};}}
     QProgressBar#progress {{background:{p.track};border-radius:3px;border:0;}}
     QProgressBar#progress::chunk {{background:{p.accent};border-radius:3px;}}
+    QWidget#base,QScrollArea {{background:{p.canvas};border:none;}}
+    QFrame#card,QFrame#answerRow {{background:{p.surface};border:1px solid {p.border};border-radius:7px;}}
+    QFrame#answerRow[live="true"]:hover {{background:{p.subtle};border-color:{p.focus};}}
+    QFrame#answerRow[state="chosen"],QFrame#answerRow[state="right"],QFrame#hero {{background:{p.selected};border:1px solid {p.focus};border-radius:7px;}}
+    QFrame#answerRow[state="wrong"] {{background:{p.warning_bg};border:1px solid {p.warning};}}
+    QFrame#navigator {{background:{p.sidebar};border-left:1px solid {p.border};}}
+    QFrame#tip {{background:{p.subtle};border-left:3px solid {p.focus};}}
+    QPushButton#choice,QPushButton#jump {{padding:0px;background:{p.surface};border:1px solid {p.control};color:{p.ink};font-size:14px;font-weight:700;border-radius:5px;}}
+    QPushButton#choice:checked,QPushButton#choice[lit="true"],QPushButton#primary {{background:{p.accent};color:{p.surface};border-color:{p.accent};}}
+    QPushButton#jump[answered="true"],QPushButton#picked {{background:{p.selected};color:{p.accent};border-color:{p.control};}}
+    QPushButton#jump[flagged="true"],QPushButton#flag {{background:{p.warning_bg};color:{p.warning};border-color:{p.warning};}}
+    QPushButton#jump[here="true"] {{border:2px solid {p.accent};color:{p.accent};}}
+    QPushButton#jump:hover,QPushButton#choice:hover,QPushButton#jump:focus,QPushButton#choice:focus {{border:2px solid {p.accent};}}
+    QPushButton#tab {{border:none;border-bottom:2px solid transparent;background:transparent;padding:9px 12px;color:{p.muted};border-radius:0;}}
+    QPushButton#tab:checked {{color:{p.accent};border-bottom:2px solid {p.accent};font-weight:700;}}
+    QPushButton#tab:hover {{background:{p.selected};}}
+    QPushButton#secondary:disabled,QPushButton#lead:disabled {{color:{p.disabled};background:{p.subtle};border-color:{p.border};}}
+    QScrollBar:vertical {{background:{p.canvas};width:10px;}}
+    QScrollBar::handle:vertical {{background:{p.control};border-radius:5px;min-height:28px;}}
+    QComboBox,QLineEdit {{padding:8px 11px;border:1px solid {p.control};border-radius:5px;color:{p.ink};font-size:14px;font-weight:500;}}
+    QComboBox {{padding-right:26px;}}
+    QComboBox:hover,QLineEdit:hover,QComboBox:focus,QLineEdit:focus {{border:1px solid {p.focus};}}
+    QComboBox QAbstractItemView {{background:{p.surface};selection-background-color:{p.selected};selection-color:{p.accent};outline:0;}}
+    QListWidget#questions {{border:1px solid {p.border};border-radius:7px;background:{p.surface};outline:none;padding:1px;}}
+    QListWidget#reference {{border:1px solid {p.border};border-radius:7px;background:{p.surface};outline:none;padding:3px;color:{p.ink};}}
+    QListWidget#reference::item {{padding:9px 12px;border-radius:4px;}}
+    QListWidget#reference::item:hover {{background:{p.subtle};}}
+    QListWidget#reference::item:selected {{background:{p.selected};color:{p.accent};font-weight:700;}}
+    QPushButton#entry {{background:{p.surface};color:{p.ink};text-align:left;border:none;border-bottom:1px solid {p.border};border-radius:0;padding:13px 14px;font-size:15px;}}
+    QPushButton#entry:hover,QPushButton#entry:focus {{color:{p.accent};background:{p.selected};}}
+    QPushButton#primary:disabled {{color:{p.disabled};background:{p.subtle};border-color:{p.border};}}
+    QToolTip {{color:{p.ink};background:{p.surface};border:1px solid {p.control};padding:6px;}}
     """
+
+
+def metrics(parent, items):
+    strip = box(parent, True, "sheet", pad=(4, 16, 4, 16))
+    for i, (caption, value, color) in enumerate(items):
+        if i:
+            line = QFrame()
+            line.setObjectName("divider")
+            line.setFixedWidth(1)
+            strip.addWidget(line)
+        col = box(strip, pad=(18, 0, 14, 0), gap=6, stretch=1)
+        text(col, caption, "caption", FOREST.muted)
+        text(col, value, "heading", color)
+
+
+def empty(parent, title, detail):
+    panel = box(parent, name="sheet", pad=26, gap=8)
+    text(panel, title, "section")
+    text(panel, detail, "small", FOREST.muted, wrap=True)
+    return panel
+
+
+class QuestionRow(QStyledItemDelegate):
+    # Only paint visible rows, even when searching the entire archive.
+    def sizeHint(self, option, index):
+        return QSize(200, 68)
+
+    def paint(self, painter, option, index):
+        p = FOREST
+        painter.save()
+        rect = option.rect
+        selected = bool(option.state & QStyle.State_Selected)
+        hover = bool(option.state & QStyle.State_MouseOver)
+        painter.fillRect(
+            rect, QColor(p.selected if selected else p.subtle if hover else p.surface)
+        )
+        if selected:
+            painter.fillRect(
+                rect.left(), rect.top(), 3, rect.height(), QColor(p.accent)
+            )
+        painter.setPen(QColor(p.border))
+        painter.drawLine(rect.bottomLeft(), rect.bottomRight())
+        meta, status = index.data(Qt.UserRole)
+        font = option.font
+        font.setPixelSize(13)
+        painter.setFont(font)
+        painter.setPen(QColor(p.muted))
+        area = rect.adjusted(17, 8, -17, -36)
+        painter.drawText(
+            area,
+            Qt.AlignVCenter | Qt.AlignLeft,
+            painter.fontMetrics().elidedText(
+                meta, Qt.ElideRight, max(0, area.width() - 97)
+            ),
+        )
+        painter.setPen(
+            QColor(
+                p.warning
+                if status in ("오답", "헷갈림", "미응답")
+                else p.accent
+                if status == "정답"
+                else p.muted
+            )
+        )
+        painter.drawText(area, Qt.AlignVCenter | Qt.AlignRight, status)
+        font.setPixelSize(15)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QColor(p.ink))
+        area = rect.adjusted(17, 31, -17, -8)
+        painter.drawText(
+            area,
+            Qt.AlignVCenter | Qt.AlignLeft,
+            painter.fontMetrics().elidedText(index.data(), Qt.ElideRight, area.width()),
+        )
+        painter.restore()
+
+
+class ScorePlot(QFrame):
+    def __init__(self, results):
+        super().__init__()
+        self.results = results
+        self.setMinimumHeight(174)
+        self.setAccessibleName(
+            "최근 시험 평균 점수 " + ", ".join(f"{avg:g}점" for _, avg, _ in results)
+        )
+
+    def paintEvent(self, event):
+        p = FOREST
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        font = self.font()
+        font.setPixelSize(12)
+        painter.setFont(font)
+        width = self.width() - 60
+        bottom = self.height() - 30
+        scale = (bottom - 20) / 100
+        for v in (0, 40, 60, 100):
+            y = round(bottom - v * scale)
+            painter.setPen(QColor(p.focus if v == 60 else p.border))
+            painter.drawLine(42, y, self.width() - 10, y)
+            painter.setPen(QColor(p.accent if v == 60 else p.muted))
+            painter.drawText(4, y + 4, str(v))
+        step = width / len(self.results)
+        for i, (date, score, passed) in enumerate(self.results):
+            x = 42 + step * (i + 0.5)
+            w = min(48, step * 0.46)
+            top = bottom - score * scale
+            painter.fillRect(
+                QRectF(x - w / 2, top, w, bottom - top),
+                QColor(p.accent if passed else p.warning),
+            )
+            painter.setPen(QColor(p.ink))
+            painter.drawText(
+                QRectF(x - step / 2, top - 19, step, 18), Qt.AlignCenter, f"{score:g}"
+            )
+            painter.setPen(QColor(p.muted))
+            painter.drawText(
+                QRectF(x - step / 2, bottom + 5, step, 20), Qt.AlignCenter, date
+            )
+        painter.end()

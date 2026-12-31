@@ -17,12 +17,13 @@ def make_exam(bank,seed=None):
 
 def score(exam,answers):
     if len(exam)!=40 or len({q['id'] for q in exam})!=40 or set(answers)-{q['id'] for q in exam}:
-        raise ValueError('invalid sheet')
+        raise ValueError('시험지와 답안이 맞지 않습니다. 중복 없이 40문항을 구성하고 답안을 확인하세요.')
     scores=[]
     for s in ('computer','spreadsheet'):
         part=[q for q in exam if q['subject_id']==s]
         if len(part)!=20:
-            raise ValueError(s)
+            name = '컴퓨터 일반' if s == 'computer' else '스프레드시트 일반'
+            raise ValueError(f'{name} 문항이 {len(part)}개입니다. 모의시험은 과목별로 20문항씩 필요합니다.')
         for q in part:
             if answers.get(q['id']) not in [None]+[o['id'] for o in q['options']]:
                 raise ValueError(q['id'])

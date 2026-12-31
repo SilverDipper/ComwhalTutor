@@ -11,15 +11,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from design import FOREST as theme
 from labs import GAPS, LABS, OVERLAPS, chart_data, evaluate, series_layout
 
 HINTS = {
     "bits": "246에서 128을 빼면 118이 남습니다. 나머지 일곱 자리로 118을 만들어 보세요.",
-    "net": "네트워크 주소와 브로드캐스트 주소를 빼고도 60대에 할당할 주소가 남아야 합니다. 한 단계 더 작은 서브넷도 가능한가요?",
-    "format": "44398은 다섯 자리입니다. 여섯 번째 자리를 0 대신 공백으로 채우는 기호는 무엇일까요?",
-    "rule": "같은 학생의 점수는 어느 칸에서나 B열과 C열에 있습니다. 다음 학생으로 넘어갈 때는 행 번호만 바뀌어야 합니다.",
-    "rank": "80점이 두 명이고 그보다 높은 점수는 한 명뿐이어야 합니다. 높은 점수부터 순위를 매겼는지도 확인하세요.",
-    "subtotal": "3행을 직접 숨긴 상태에서 9와 109를 번갈아 선택해 보세요. 어느 쪽에서 3행의 값이 빠지나요?",
+    "net": "PC 60대에 배정할 주소 외에 네트워크 주소와 브로드캐스트 주소도 필요합니다. 62개 이상인 범위 중 가장 작은 것을 고르세요.",
+    "format": "44398은 다섯 자리입니다. 맨 앞 한 자리를 0으로 채우지 않고 비워 두려면 ?를 씁니다.",
+    "rule": "이름 칸도 점수 칸도 B열과 C열을 더해야 합니다. 열 문자 앞에만 $를 붙여 보세요.",
+    "rank": "90점 한 명이 1위, 80점 두 명이 공동 2위입니다. 큰 점수부터 순위를 매기려면 마지막 인수에 0을 넣습니다.",
+    "subtotal": "3행을 직접 숨긴 뒤 9와 109를 번갈아 선택하세요. 합계에서 20이 빠지는 쪽이 정답입니다.",
     "axis": "범례에 반 이름이 보인다면 행과 열을 바꿔 보세요. 범례에는 남·여 두 항목만 남아야 합니다.",
     "gap": "반과 반 사이의 거리는 ‘간격 너비’로 조절합니다. 같은 반의 두 막대는 겹친 부분도 빈틈도 없어야 합니다.",
 }
@@ -37,7 +38,7 @@ class Bars(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         data = chart_data(self.by_rows)
-        colors = ["#235a9f", "#e88a38", "#167461", "#9363a7", "#33414c"]
+        colors = [theme.accent, "#D69343", "#4870A4", "#9363a7", theme.ink]
         cats = ["1반", "2반", "3반", "4반", "합계"]
         legend = ["남", "여"]
         if self.by_rows:
@@ -48,13 +49,13 @@ class Bars(QWidget):
         for i, name in enumerate(legend):
             x = 36 + i * 90
             p.fillRect(x, 9, 11, 11, QColor(colors[i]))
-            p.setPen(QColor("#33414c"))
+            p.setPen(QColor(theme.ink))
             p.drawText(x + 18, 20, name)
         for value in range(0, 101, 25):
             y = int(bottom - scale * value)
-            p.setPen(QColor("#d9e0e3"))
+            p.setPen(QColor(theme.border))
             p.drawLine(36, y, self.width() - 12, y)
-            p.setPen(QColor("#526374"))
+            p.setPen(QColor(theme.muted))
             p.drawText(0, y + 5, str(value))
         size, step = series_layout(self.gap, self.overlap, len(legend))
         for i, group in enumerate(data):
@@ -74,7 +75,7 @@ def line(text, size=16, strong=False):
     label.setWordWrap(True)
     label.setTextFormat(Qt.PlainText)
     label.setStyleSheet(
-        f"font-size:{size}px;font-weight:{700 if strong else 500};color:#193244;"
+        f"font-size:{size}px;font-weight:{700 if strong else 500};color:{theme.ink};"
     )
     return label
 
@@ -91,10 +92,15 @@ class Lab(QFrame):
         top = QHBoxLayout()
         box.addLayout(top)
         top.addWidget(line(title, 23, True), 1)
-        reset = QPushButton("처음 값으로")
+        reset = QPushButton("초기화")
+        reset.setObjectName("secondary")
         reset.clicked.connect(self.reset)
         top.addWidget(reset)
-        box.addWidget(line(task, 17))
+        goal = line(task, 16)
+        goal.setStyleSheet(
+            f"background:{theme.selected};color:{theme.ink};font-size:16px;padding:13px;border-radius:5px;"
+        )
+        box.addWidget(goal)
         controls = QHBoxLayout()
         box.addLayout(controls)
         self.choices = []
@@ -129,7 +135,7 @@ class Lab(QFrame):
         box.addWidget(self.result)
         box.addWidget(self.reason)
         self.check = QPushButton("과제 확인")
-        self.check.setObjectName("primary")
+        self.check.setObjectName("lead")
         self.check.clicked.connect(self.judge)
         self.message = line("", 16, True)
         footer = QHBoxLayout()
@@ -148,9 +154,10 @@ class Lab(QFrame):
         self.refresh()
 
     def judge(self):
-        self.message.setText(
-            "조건을 모두 충족했습니다." if self.ok else HINTS[self.key]
+        self.message.setStyleSheet(
+            f"font-size:15px;color:{theme.accent if self.ok else theme.warning};padding-left:8px;"
         )
+        self.message.setText("정답입니다." if self.ok else HINTS[self.key])
 
     def refresh(self):
         args = [menu.currentIndex() for menu in self.choices]
@@ -182,11 +189,11 @@ class Lab(QFrame):
                 cell.setText(text)
                 mark = pos in marks or (self.key == "bits" and i and text == "1")
                 bg, fg = (
-                    ("#254155", "white")
+                    (theme.ink, theme.surface)
                     if not i
-                    else ("#ffe39b", "#432c00")
+                    else (theme.warning_bg, theme.warning)
                     if mark
-                    else ("#eff3f6", "#213546")
+                    else (theme.subtle, theme.ink)
                 )
                 cell.setAccessibleName(("강조 " if mark else "") + text)
                 cell.setStyleSheet(

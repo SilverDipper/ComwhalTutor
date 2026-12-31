@@ -29,6 +29,87 @@ class Desktop(unittest.TestCase):
         self.addCleanup(s.db.close)
         return s
 
+    def test_basic_content_keeps_keys(self):
+        from engine import DISTRACTORS, PROMPTS, TERM_NOTES
+
+        basic = [q for q in self.questions if q["difficulty"] == "기초"]
+        self.assertEqual(len({q["stem"] for q in basic}), 118)
+        self.assertEqual(set(PROMPTS), set(TERM_NOTES))
+        for q in basic:
+            name = q["id"].split("-", 1)[1]
+            self.assertEqual(q["stem"], PROMPTS[name])
+            self.assertEqual(q["options"][q["ids"].index(q["answer"])], name)
+            for k, note in zip(q["options"], q["feedback"], strict=True):
+                if name == k:
+                    self.assertEqual(note, TERM_NOTES[k])
+                else:
+                    self.assertEqual(note, DISTRACTORS[name, k])
+                    self.assertNotEqual(note, TERM_NOTES[k])
+        self.assertIn("2700%", DISTRACTORS["0000", "0%"])
+        self.assertEqual(len(DISTRACTORS), 3 * len(basic))
+        self.assertIn("영업1팀", TERM_NOTES["찾기 및 바꾸기"])
+        self.assertIn("고양이", TERM_NOTES["지도 학습"])
+        self.assertIn("노트북", DISTRACTORS["DHCP", "DNS"])
+        self.assertIn("500만 원", DISTRACTORS["목표값 찾기", "데이터 표"])
+
+    def test_mixed_exam(self):
+        from collections import Counter
+
+        from engine import MIX, SUB, core_question, mixed_exam
+
+        pool = list(self.bank.values())
+        with self.assertRaises(ValueError):
+            mixed_exam([q for q in pool if q["kind"] != "복원"])
+        if not any(q["kind"] == "복원" for q in pool):
+            self.skipTest("개인 자료 없음")
+        first = mixed_exam(pool)
+        groups = {q["group"] for q in first}
+        second = mixed_exam(pool, groups)
+        self.assertFalse(groups.intersection(q["group"] for q in second))
+        self.assertEqual(len({q["group"] for q in second}), 40)
+        self.assertTrue(all(core_question(q) for q in second))
+        for s in SUB:
+            self.assertEqual(
+                Counter(q["kind"] for q in second if q["subject"] == s), MIX
+            )
+        answers = {q["id"]: q["answer"] for q in second}
+        self.assertEqual(grade(second, answers, [])["scores"], [100, 100])
+
+    def test_personal_mock_resume_and_transfer(self):
+        from engine import mixed_exam
+
+        if not any(q["kind"] == "복원" for q in self.bank.values()):
+            self.skipTest("개인 기출 자료 없음")
+        sheet = mixed_exam(self.bank.values())
+        sid = self.s.start(sheet, "혼합 모의", "모의")
+        quotas = {"computer": 8, "spreadsheet": 16}
+        for i, q in enumerate(sheet):
+            if i == 19:
+                self.s.db.close()
+                self.t += 30
+                self.s = self.connection()
+                saved = self.s.get(sid)
+                self.assertEqual(self.s.active, sid)
+                self.assertEqual(saved["sheet"], sheet)
+                self.assertEqual(saved["pos"], 18)
+                self.assertEqual(len(saved["answers"]), 19)
+            self.s.change(sid, "move", i)
+            right = quotas[q["subject"]] > 0
+            if right:
+                quotas[q["subject"]] -= 1
+            choice = next(k for k in q["ids"] if (k == q["answer"]) == right)
+            self.s.change(sid, "choose", choice)
+        result = self.s.change(sid, "submit")
+        self.assertEqual(result["result"]["scores"], [40, 80])
+        self.assertTrue(result["result"]["passed"])
+        backup = self.path.with_suffix(".bak")
+        self.s.backup(backup)
+        target = Store(self.path.with_name("restored.db"))
+        self.addCleanup(target.db.close)
+        target.restore(backup)
+        self.assertEqual(target.get(sid), result)
+        self.assertEqual(len(target.events(False)), 40)
+
     def test_bank(self):
         self.assertEqual(set(BOOK), set(UNITS))
         self.assertTrue(
@@ -92,6 +173,50 @@ class Desktop(unittest.TestCase):
         with self.assertRaises(sqlite3.Error):
             self.s.restore(bad)
         self.assertEqual(len(self.s.history(False)), 1)
+
+    def test_backup_refuses_inconsistent_sessions(self):
+        q = self.questions[0]
+        sid = self.s.start([q], "첫 풀이")
+        self.s.change(sid, "choose", q["answer"])
+        original = self.s.change(sid, "submit")
+        path = self.path.with_suffix(".bak")
+        with self.assertRaises(ValueError):
+            self.s.backup(self.path)
+        for sql in [
+            "update session set pos=1",
+            "update session set flags='[123]'",
+            "update session set answers='{}'",
+            "update session set result='{}'",
+            "update attempt set flag=1",
+            "delete from attempt",
+            "drop index active",
+        ]:
+            with self.subTest(sql=sql):
+                self.s.backup(path)
+                db = sqlite3.connect(path)
+                with db:
+                    db.execute(sql)
+                db.close()
+                with self.assertRaises(ValueError):
+                    self.s.restore(path)
+                self.assertEqual(self.s.get(sid), original)
+
+    def test_restore_timed_and_undo(self):
+        sheet = assemble(self.questions)
+        sid = self.s.start(sheet, "시험", "모의")
+        self.s.change(sid, "choose", sheet[0]["answer"])
+        path = self.path.with_suffix(".bak")
+        self.s.backup(path)
+        original = self.s.change(sid, "submit")
+        self.t += 300
+        previous = self.s.restore(path)
+        self.assertEqual(self.s.active, sid)
+        self.assertEqual(self.s.left(self.s.get(sid)), 2100)
+        self.s.change(sid, "mark")
+        self.s.change(sid, "submit")
+        self.s.restore(previous)
+        self.assertIsNone(self.s.active)
+        self.assertEqual(self.s.get(sid), original)
 
     def test_windows(self):
         w = Window(self.s)

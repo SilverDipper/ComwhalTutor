@@ -527,8 +527,11 @@ class Drawing:
                 self.p.setPen(QPen(QColor(white), 2))
                 self.p.drawPie(QRectF(117, 12, 186, 186), start, -angle)
                 start -= angle
+                if i == 2:
+                    box(392, 106, 254, 38, sand, 7)
                 self.dot(425, 41 + 42 * i, 8, color)
                 t(445, 21 + i * 42, 180, 40, f"{i + 1}월      {value}%")
+            t(391, 177, 260, 30, "3월   10 ÷ 100 = 10%", 16, gold)
         elif n in (18, 19):
             unit = "개" if n == 18 else "만 원"
             t(5, 2, 63, 25, unit, 14, muted)
@@ -547,7 +550,9 @@ class Drawing:
                     t(x - 35, y - 31, 70, 25, v, 16, teal)
                     t(x - 35, 175, 70, 30, f"{i + 1}월", 15)
                     px, py = x, y
-                tag(553, 83, 145, "판매량")
+                tag(553, 48, 145, "2월 → 3월")
+                t(553, 98, 145, 28, "40개 → 10개", 16, ink)
+                t(553, 128, 145, 28, "75% 감소", 18, gold)
             else:
                 for i, values in enumerate([(20, 30), (35, 25), (45, 35)]):
                     x = 98 + i * 159
@@ -560,11 +565,21 @@ class Drawing:
                             t(x + 52 * j, y - 29, 45, 28, v, 16, color)
                 tag(555, 55, 145, "서울점", teal, white)
                 tag(555, 110, 145, "부산점", blue, white)
+                if b:
+                    t(545, 161, 165, 32, "3월 차이 10만 원", 15, ink)
         elif n == 20:
             for i in range(2):
                 x = 137 + 263 * i
                 box(x, 9, 182, 192, white, 4, line)
-                t(x, 15, 182, 28, f"{i + 1}쪽", 15, muted)
+                t(
+                    x,
+                    15,
+                    182,
+                    28,
+                    f"{i + 1}쪽" if b else ("오른쪽" if i else "왼쪽"),
+                    15,
+                    muted,
+                )
                 cols = list("ABCDE" if b else "E" if i else "ABCD")
                 w = 151 if b else 37 * len(cols)
                 grid(
@@ -597,7 +612,12 @@ class Drawing:
                 ["차", "1", "2,000"],
                 ["합계", "3", "8,000"],
             ]
-            grid(15, 31, 322, rows, {(i, j): yes for i in [1, 2] for j in [1, 2]}, 37)
+            for j, col in enumerate("ABC"):
+                t(35 + 100 * j, 2, 100, 26, col, 14, muted)
+            for i in range(4):
+                t(3, 31 + 37 * i, 28, 37, i + 1, 14, muted)
+            grid(35, 31, 300, rows, {(i, j): yes for i in [1, 2] for j in [1, 2]}, 37)
+            t(35, 181, 300, 27, "선택 범위   B2:C3", 15, teal)
             self.arrow(352, 107, 45)
             box(414, 9, 290, 192, white, 4, line)
             t(425, 17, 268, 32, "인쇄 미리 보기", 16, muted)

@@ -107,7 +107,7 @@ class Labs(unittest.TestCase):
                         menu.setCurrentIndex(i)
                     panel.check.click()
                     app.processEvents()
-                    self.assertIn("충족", panel.message.text(), k)
+                    self.assertEqual("정답입니다.", panel.message.text(), k)
                     self.assertEqual(w.area.horizontalScrollBar().maximum(), 0, k)
                     panel.reset()
                     self.assertFalse(panel.ok)

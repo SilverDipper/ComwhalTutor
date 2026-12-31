@@ -15,6 +15,8 @@ from design import FOREST as P
 from design import VERSION, action, box, icon, text
 from engine import SUB, UNITS
 from labs import LABS
+from planner import countdown
+from revision import drill
 
 MENU = (
     ("학습 홈", "home"),
@@ -120,6 +122,7 @@ def topbar(window, main):
     bar.addWidget(icon("chevron", 14, P.muted))
     text(bar, "학습 홈", "caption")
     bar.addStretch()
+    action(bar, "시험 직전 요약", window.cram, "link")
     record_menu(window, bar)
     return bar
 
@@ -183,8 +186,11 @@ def resume(window, body, unit):
         "arrow",
     )
     start.setLayoutDirection(Qt.RightToLeft)
-    lab = next((k for k, v in LABS.items() if v[0] == unit), "rule")
-    action(buttons, "교재 실습", lambda: window.experiment(lab))
+    lab = next((k for k, v in LABS.items() if v[0] == unit), None)
+    if lab:
+        action(buttons, "교재 실습", lambda: window.experiment(lab))
+    else:
+        action(buttons, "단원 OX", lambda: window.check_play(drill(unit=unit)))
     action(buttons, "모의시험", window.mocks)
     buttons.addStretch()
     aside = box(panel, name="aside", pad=(10, 10, 10, 10), gap=4)
@@ -203,14 +209,16 @@ def metrics(window, body):
     title = box(body, True, gap=10)
     text(title, "학습 현황", "section")
     title.addStretch()
-    if window.review:
+    if window.due:
         text(
             title,
-            f"오답 · 미응답 · 헷갈린 문제   {len(window.review):,}개",
+            f"오늘 복습할 문제   {len(window.due):,}개",
             "caption",
             P.muted,
         )
-        review = action(title, "집중 복습", window.notes, "link", "arrow")
+        review = action(
+            title, "집중 복습", lambda: window.notes("오늘 복습"), "link", "arrow"
+        )
         review.setLayoutDirection(Qt.RightToLeft)
         review.setProperty("inline", True)
     stats = box(body, True, "sheet", pad=(0, 17, 0, 17))
@@ -284,12 +292,12 @@ def progress_table(window, body):
     table = box(body, name="sheet", pad=1)
     header, columns = table_line(table, True)
     rows = [header]
-    for col, name in zip(columns, ("과목", "문항 수", "진도")):
+    for col, name in zip(columns, ("과목", "핵심 문항", "진도")):
         text(col, name, "meta", P.muted)
     for sid, name in SUB.items():
         units = {k for k, v in UNITS.items() if v["subject_id"] == sid}
         read = len(units & window.read)
-        count = sum(q["subject"] == sid for q in window.pool)
+        count = sum(q["subject"] == sid for q in window.core)
         line, (subject, questions, status, link) = table_line(table, False)
         rows.append(line)
         title = box(subject, True, gap=10)
@@ -338,10 +346,18 @@ def dashboard(window, parent):
     if window.demo:
         text(head, "데모 기록은 개인 성적과 분리됩니다", "caption", P.warning)
     else:
-        text(head, "시험 과정", "caption", P.muted)
-        text(head, "2027 필기", "caption")
+        action(
+            head,
+            f"{countdown(window.days)}   ·   {len(window.today_done)}/{window.goal}문제",
+            window.daily,
+        )
+        action(
+            head, "핵심 10문제 풀기", lambda: window.quick_practice(), "lead", "arrow"
+        )
     body.addSpacing(1)
     unit = next((k for k in UNITS if k not in window.read), next(iter(UNITS)))
+    if not window.demo and window.to_read:
+        unit = window.to_read[0]
     lesson, aside = resume(window, body, unit)
     stats = metrics(window, body)
     rows = progress_table(window, body)
